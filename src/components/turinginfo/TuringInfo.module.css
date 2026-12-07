@@ -1,0 +1,40 @@
+.overall {
+  --bound-line-width: 90vw;
+
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  margin-bottom: 18px;
+
+  &::before {
+    content: '';
+    width: var(--bound-line-width);
+    height: 2px;
+    position: absolute;
+    top: -18px;
+    left: calc((100vw - var(--bound-line-width)) / 2);
+    background: linear-gradient(to right, transparent, grey, grey, transparent);
+  }
+
+  &::after {
+    content: '';
+    width: var(--bound-line-width);
+    height: 2px;
+    position: absolute;
+    bottom: -18px;
+    left: calc((100vw - var(--bound-line-width)) / 2);
+    background: linear-gradient(to right, transparent, grey, grey, transparent);
+  }
+}
+
+.headshot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-left: 30px;
+
+  & img {
+    width: 240px;
+  }
+}

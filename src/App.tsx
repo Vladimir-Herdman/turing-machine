@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import Codeblock from './components/codeblock/Codeblock'
 import Graph from './components/graph/Graph'
 import Tape from './components/tape/Tape'
+import TuringInfo from './components/turinginfo/TuringInfo'
 import type { TapeState } from './components/tape/Tape'
 
 import styles from './App.module.css'
@@ -49,6 +50,8 @@ function App() {
           <div className={styles.code}><Codeblock tapeState={tapeState} setTapeState={setTapeState} initialVal={programText} onChange={onCodeUpdate} /></div>
         </div>
       </div>
+
+      <div className={styles.turing}><TuringInfo /></div>
 
       <footer>
         <p>© 2026 Vladimir Herdman</p>
