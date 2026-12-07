@@ -62,7 +62,7 @@ function SVGInit(state: TapeState, copyFunc: (svg: Svg) => void) {
   for (let i=0; i<nstates; i++) {
     const name = Object.keys(statePos)[i];
     const {x, y} = statePos[name];
-    drawStateCircle(draw, name, x, y);
+    drawStateCircle(draw, name, x, y, state.showCurState, state.showNextState, state.stepCount);
   }
 
   return draw;
@@ -225,7 +225,7 @@ function shortenByRadius(from: Pos, to: Pos, radius: number): Pos {
   };
 }
 
-function drawStateCircle(draw: Svg, name: string, x: number, y: number) {
+function drawStateCircle(draw: Svg, name: string, x: number, y: number, curstateName: string, nextstateName: string, stepCount: number) {
   if (name.match(haltPat)) {
     draw.circle(120).attr({ fill: "#000" }).center(x, y);
     draw.circle(110).attr({ fill: "#fff" }).center(x, y);
@@ -237,6 +237,14 @@ function drawStateCircle(draw: Svg, name: string, x: number, y: number) {
     .font({ family:"Times New Roman", size:32 })
     .css({ "mix-blend-mode": "difference" })
     .center(x, y-2);
+
+  if (stepCount <= 0) return;
+  if (name.match(curstateName) && curstateName != "") {
+    draw.circle(125).attr({ fill: "#F00" }).opacity(0.3).center(x, y);
+  }
+  if (name.match(nextstateName) && nextstateName != "") {
+    draw.circle(110).attr({ fill: "#00F" }).opacity(0.3).center(x, y);
+  }
 }
 
 function drawSelfLoop(draw: Svg, state: TapeState, name: string, pos: Pos, center: Pos) {

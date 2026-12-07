@@ -9,6 +9,7 @@ type MachineDict = Record<string, Record<string, StateMachine>>;
 export type TapeState = {
   curState: string;
   showCurState: string;
+  showNextState: string;
   curLine: number;
   nextLine: number;
   machineDict: MachineDict;
@@ -164,6 +165,8 @@ function step(state: TapeState, setState: SetTapeState, updateState=true): TapeS
 
   if (updateState) {
     const nextTapeState = step(newTapeState, setState, false);
+    if (nextTapeState.showCurState != undefined)
+      newTapeState.showNextState = newTapeState.showCurState;
     newTapeState.nextLine = nextTapeState.curLine;
     if (nextTapeState.curLine != undefined)
       newTapeState.showCurState = nextTapeState.curState;
@@ -194,6 +197,7 @@ function reset(state: TapeState, setState: SetTapeState) {
     machineDict:{},
     curState:"",
     showCurState: showCurState[1],
+    showNextState: "",
     curLine:-1,
     nextLine:-1,
     isCodeDisabled:false,
@@ -254,55 +258,15 @@ function loadCodeIntoStateMachine(state: TapeState): [machineDict: MachineDict, 
 }
 
 function loadMachineDictIfPossible(state: TapeState, setState: SetTapeState) {
-  let machineDict: MachineDict = state.machineDict;
-  let curState: string = state.curState;
-  if (!isEmptyObj(machineDict))
+  if (!isEmptyObj(state.machineDict))
     return;
-  if (isEmptyObj(machineDict))
-    [machineDict, curState] = loadCodeIntoStateMachine(state);
+
+  const [machineDict, startState] = loadCodeIntoStateMachine(state);
   if (isEmptyObj(machineDict))
     return;
 
-  if (curState.match(haltPat))
-    return;
-
-  const cursymbol = state.input[state.headIndex];
-  const curstep = machineDict[curState][cursymbol];
-  if (!curstep) {
-    console.error(`No rule found for input '${cursymbol}' in state '${curState}'.`);
-    return {} as TapeState;
-  }
-
-  let {newSymbol, newState, direction} = curstep;
-  if (newSymbol === "_")
-    newSymbol = " ";
-
-  let newInput: string[], newHeadIndex: number=state.headIndex;
-
-  newInput = state.input.split("");
-  newInput[state.headIndex] = newSymbol;
-
-  if (direction === "r") {
-    newHeadIndex += 1;
-  } else if (direction === "l") {
-    newHeadIndex -= 1;
-  } else if (direction !== "*") {
-    console.error(`ERROR: Only directions are 'l', 'r', and '*', but a rule used '${direction}'.`);
-    return;
-  }
-
-  if (newHeadIndex >= newInput.length)
-    newInput = [...newInput, " "];
-  if (newHeadIndex < 0) {
-    newHeadIndex = 0;
-    newInput = [" ", ...newInput];
-  }
-
-  let newTapeState = {...state,
-    curState:newState,
-    ShowCurState:newState,
-    machineDict:machineDict,
-  }
-
-  setState(newTapeState);
+  setState({...state,
+    curState: startState,
+    machineDict: machineDict,
+  });
 }
