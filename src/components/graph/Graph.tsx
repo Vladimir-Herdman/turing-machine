@@ -105,6 +105,8 @@ function drawArrows(draw: Svg, statePos: Record<string, Pos>, state: TapeState, 
       if (statesPointAtEachOther(stateInfo, fname, tname))
         curvePoint = getCurvePoint(from, to, 125);
       let arrowPath = `M ${from.x} ${from.y} Q ${curvePoint.x} ${curvePoint.y}, ${to.x} ${to.y}`;
+      if (arrowPath.match(/NaN/))
+        return;
 
       const p = draw.path(arrowPath)
         .fill("none")

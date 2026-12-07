@@ -54,6 +54,10 @@ export default function Tape({ state, setState}: Props) {
     return () => clearTimeout(id);
   }, [state]);
 
+  useEffect(() => {
+    loadMachineDictIfPossible(state, setState);
+  }, [state]);
+
   let input = [...state.input];
   if (input.length === 0)
     input = [" "];
@@ -249,3 +253,56 @@ function loadCodeIntoStateMachine(state: TapeState): [machineDict: MachineDict, 
   return [stateMachineDict, startState];
 }
 
+function loadMachineDictIfPossible(state: TapeState, setState: SetTapeState) {
+  let machineDict: MachineDict = state.machineDict;
+  let curState: string = state.curState;
+  if (!isEmptyObj(machineDict))
+    return;
+  if (isEmptyObj(machineDict))
+    [machineDict, curState] = loadCodeIntoStateMachine(state);
+  if (isEmptyObj(machineDict))
+    return;
+
+  if (curState.match(haltPat))
+    return;
+
+  const cursymbol = state.input[state.headIndex];
+  const curstep = machineDict[curState][cursymbol];
+  if (!curstep) {
+    console.error(`No rule found for input '${cursymbol}' in state '${curState}'.`);
+    return {} as TapeState;
+  }
+
+  let {instructionline, newSymbol, newState, direction} = curstep;
+  if (newSymbol === "_")
+    newSymbol = " ";
+
+  let newInput: string[], newHeadIndex: number=state.headIndex;
+
+  newInput = state.input.split("");
+  newInput[state.headIndex] = newSymbol;
+
+  if (direction === "r") {
+    newHeadIndex += 1;
+  } else if (direction === "l") {
+    newHeadIndex -= 1;
+  } else if (direction !== "*") {
+    console.error(`ERROR: Only directions are 'l', 'r', and '*', but a rule used '${direction}'.`);
+    return;
+  }
+
+  if (newHeadIndex >= newInput.length)
+    newInput = [...newInput, " "];
+  if (newHeadIndex < 0) {
+    newHeadIndex = 0;
+    newInput = [" ", ...newInput];
+  }
+
+  let newTapeState = {...state,
+    curState:newState,
+    ShowCurState:newState,
+    machineDict:machineDict,
+  }
+
+  setState(newTapeState);
+}
