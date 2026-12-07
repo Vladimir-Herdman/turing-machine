@@ -8,12 +8,13 @@ type Props = {
   tapeState: TapeState;
   setTapeState: SetTapeState;
   initialVal: string;
+  valFromUrl: boolean;
   onChange: (codeText: string, input: string) => void;
 };
 
 let errorCount = 0;
 
-export default function Codeblock({tapeState, setTapeState, initialVal, onChange}: Props) {
+export default function Codeblock({tapeState, setTapeState, initialVal, valFromUrl, onChange}: Props) {
   const [code, setCode] = useState(initialVal);
   const [caret, setCaret] = useState(initialVal.length); // offset into the string
   const [curScrollTop, setCurScrollTop] = useState(0);
@@ -71,7 +72,7 @@ export default function Codeblock({tapeState, setTapeState, initialVal, onChange
 
   return (
     <div className={styles.code}>
-      <select className={styles.select} disabled={tapeState.isCodeDisabled} onChange={(e) => fullUpdate(update, codeExamples[e.target.value], true, tapeState, setTapeState)}>
+      <select className={styles.select} disabled={tapeState.isCodeDisabled} onChange={(e) => fullUpdate(update, codeExamples[e.target.value], true, tapeState, setTapeState)} defaultValue={!valFromUrl ? "Initial Example" : "Blank"}>
         {Object.keys(codeExamples).map((opt: string, i: number) => (<option key={i}>{opt}</option>))}
       </select>
 

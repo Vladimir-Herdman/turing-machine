@@ -36,7 +36,7 @@ function App() {
     setTapeState(s);
   };
 
-  const programText = getInitialProgram();
+  const [programText, isCodeFromUrl] = getInitialProgram();
 
   return (
     <>
@@ -48,7 +48,7 @@ function App() {
         <Tape state={tapeState} setState={setTapeState} />
         <div className={styles.visuals}>
           <div className={styles.graph}><Graph state={tapeState} /></div>
-          <div className={styles.code}><Codeblock tapeState={tapeState} setTapeState={setTapeState} initialVal={programText} onChange={onCodeUpdate} /></div>
+          <div className={styles.code}><Codeblock tapeState={tapeState} setTapeState={setTapeState} initialVal={programText} valFromUrl={isCodeFromUrl} onChange={onCodeUpdate} /></div>
         </div>
       </div>
 
@@ -62,14 +62,14 @@ function App() {
   );
 }
 
-function getInitialProgram() {
+function getInitialProgram(): [string, boolean] {
   const programCompressedText = new URLSearchParams(window.location.search).get("p");
   let program = "";
   if (programCompressedText)
     program = decompress(programCompressedText)
   else
     program = codeExamples[Object.keys(codeExamples)[0]];
-  return program
+  return [program, programCompressedText ? true : false];
 }
 
 export default App
