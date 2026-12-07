@@ -58,7 +58,7 @@ function SVGInit(state: TapeState, copyFunc: (svg: Svg) => void) {
     statePos[name] = {x, y};
   }
 
-  drawArrows(draw, statePos, state);
+  drawArrows(draw, statePos, state, {x: center, y: center});
   for (let i=0; i<nstates; i++) {
     const name = Object.keys(statePos)[i];
     const {x, y} = statePos[name];
@@ -86,21 +86,25 @@ type StateInfo = {
   pos: Pos;
   to: StateInfo[];
 }
-function drawArrows(draw: Svg, statePos: Record<string, Pos>, state: TapeState) {
+function drawArrows(draw: Svg, statePos: Record<string, Pos>, state: TapeState, center: Pos) {
   //build data structure of states and states they point to.
   let stateInfo: StateInfo[] = getStateInfo(statePos, state);
+  const selfPoints = new Set<string>();
 
   //draw arrows from each state to its to states.
   stateInfo.forEach(({name:fname, pos:from, to:fto}) => {
     fto.forEach(({name:tname, pos:to}) => {
+      if (fname === tname) //points back to self.
+        if (!selfPoints.has(fname)) {
+          selfPoints.add(fname);
+          drawSelfLoop(draw, state, fname, from, center);
+        }
+
       to = shortenByRadius(from, to, tname.match(haltPat) ? 70 : 60);
       let curvePoint = getMidPoint(from, to);
       if (statesPointAtEachOther(stateInfo, fname, tname))
         curvePoint = getCurvePoint(from, to, 125);
       let arrowPath = `M ${from.x} ${from.y} Q ${curvePoint.x} ${curvePoint.y}, ${to.x} ${to.y}`;
-
-      if (fname === tname) //points back to self.
-          return; //arrowPath = ``;
 
       const p = draw.path(arrowPath)
         .fill("none")
@@ -231,4 +235,57 @@ function drawStateCircle(draw: Svg, name: string, x: number, y: number) {
     .font({ family:"Times New Roman", size:32 })
     .css({ "mix-blend-mode": "difference" })
     .center(x, y-2);
+}
+
+function drawSelfLoop(draw: Svg, state: TapeState, name: string, pos: Pos, center: Pos) {
+  const isHalt = !!name.match(haltPat);
+  const edgeR = isHalt ? 60 : 50;
+  const endR = isHalt ? 70 : 60;
+  const spread = 0.5;
+  const reach = 70;
+
+  let [ox, oy] = [pos.x - center.x, pos.y - center.y];
+  const olen = Math.hypot(ox, oy);
+  if (olen === 0) [ox, oy] = [0, -1];
+  else [ox, oy] = [ox / olen, oy / olen];
+
+  const rotate = (a: number): Pos => ({
+    x: ox * Math.cos(a) - oy * Math.sin(a),
+    y: ox * Math.sin(a) + oy * Math.cos(a),
+  });
+  const along = (d: Pos, r: number): Pos => ({ x: pos.x + d.x * r, y: pos.y + d.y * r });
+
+  const dStart = rotate(-spread);
+  const dEnd = rotate(spread);
+
+  const start = along(dStart, edgeR - 5);
+  const end = along(dEnd, endR);
+  const c1 = along(dStart, edgeR + reach);
+  const c2 = along(dEnd, endR + reach);
+
+  const arrowPath = `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`;
+  draw.path(arrowPath)
+    .fill("none")
+    .stroke({ color:"#000", width:4 })
+    .marker("end", 8, 8, (add) => {
+      add.path("M 0 0 L 8 4 L 0 8").fill("none").stroke({ color:"#000", width:1 });
+    });
+
+  let text = "";
+  Object.entries(state.machineDict[name]).filter(d => d[1].newState === name).forEach(([sinput, snext]) => {
+    if (sinput === " ")
+      sinput = "_";
+    text += `${sinput}/${snext.newSymbol},${snext.direction.toUpperCase()}\n`;
+  });
+
+  const apex: Pos = {
+    x: (start.x + 3*c1.x + 3*c2.x + end.x) / 8,
+    y: (start.y + 3*c1.y + 3*c2.y + end.y) / 8,
+  };
+  const label = draw.text(text)
+    .attr({ fill:"#444" })
+    .font({ family:"Times New Roman", size:30 });
+  const {width:w, height:h} = label.bbox();
+  const gap = 8 + Math.abs(ox) * w / 2 + Math.abs(oy) * h / 2;
+  label.center(apex.x + ox * gap, apex.y + oy * gap);
 }

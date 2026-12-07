@@ -11,8 +11,6 @@ import { codeExamples } from './constants/codeExamples'
 import { inputLinePat, instructionPat } from './constants/regexPats'
 import { decompress } from './utils/compression'
 
-//TODO: Look into [SVG.js](https://svgjs.dev/docs/3.0/) for creating the graph
-//and animating it with program execution.
 function App() {
   const codeRef = useRef("");
   const [tapeState, setTapeState] = useState<TapeState>({
