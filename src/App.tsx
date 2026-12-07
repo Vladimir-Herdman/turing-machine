@@ -23,7 +23,7 @@ function App() {
     machineDict: {},
     curState: "",
     showCurState: codeExamples[Object.keys(codeExamples)[0]].match(instructionPat)![1],
-    showNextState: "",
+    showPrevState: "",
     curLine: -1,
     nextLine: -1,
     isCodeDisabled:false,

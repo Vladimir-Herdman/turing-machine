@@ -9,7 +9,7 @@ type MachineDict = Record<string, Record<string, StateMachine>>;
 export type TapeState = {
   curState: string;
   showCurState: string;
-  showNextState: string;
+  showPrevState: string;
   curLine: number;
   nextLine: number;
   machineDict: MachineDict;
@@ -166,7 +166,7 @@ function step(state: TapeState, setState: SetTapeState, updateState=true): TapeS
   if (updateState) {
     const nextTapeState = step(newTapeState, setState, false);
     if (nextTapeState.showCurState != undefined)
-      newTapeState.showNextState = newTapeState.showCurState;
+      newTapeState.showPrevState = newTapeState.showCurState;
     newTapeState.nextLine = nextTapeState.curLine;
     if (nextTapeState.curLine != undefined)
       newTapeState.showCurState = nextTapeState.curState;
@@ -197,7 +197,7 @@ function reset(state: TapeState, setState: SetTapeState) {
     machineDict:{},
     curState:"",
     showCurState: showCurState[1],
-    showNextState: "",
+    showPrevState: "",
     curLine:-1,
     nextLine:-1,
     isCodeDisabled:false,
