@@ -273,7 +273,7 @@ function loadMachineDictIfPossible(state: TapeState, setState: SetTapeState) {
     return {} as TapeState;
   }
 
-  let {instructionline, newSymbol, newState, direction} = curstep;
+  let {newSymbol, newState, direction} = curstep;
   if (newSymbol === "_")
     newSymbol = " ";
 
